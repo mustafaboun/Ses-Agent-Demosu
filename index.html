@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ses Vitrini · Türkçe MAI-Voice sesleri</title>
+  <meta name="description" content="Microsoft Foundry’deki Azure Speech MAI-Voice seslerini tanıtan demo. Türkçe sesleri karşılaştırın ve kendi metninizi seslendirin.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="tr_TR">
+  <meta property="og:title" content="Ses Vitrini · Türkçe MAI-Voice sesleri">
+  <meta property="og:description" content="Microsoft Foundry’deki Azure Speech MAI-Voice seslerini tanıtan demo. Türkçe sesleri karşılaştırın ve kendi metninizi seslendirin.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https://*.tts.speech.microsoft.com; media-src 'self' blob:; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <link rel="stylesheet" href="./style.css">
+  <script src="./pages-speech.js" defer></script>
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#icerik">İçeriğe geçin</a>
+  <header class="top">
+    <div class="wrap top-inner">
+      <a class="wordmark" href="#icerik">Ses Vitrini</a>
+      <nav aria-label="Bölümler">
+        <a href="#katalog">Sesler</a>
+        <a href="#canli">Kendi metniniz</a>
+      </nav>
+    </div>
+  </header>
+  <main id="icerik" tabindex="-1">
+    <section class="wrap" aria-labelledby="title">
+      <h1 id="title">Aynı metni farklı seslerle dinleyin</h1>
+      <p class="intro">Sesleri karşılaştırırken tarih, saat, kartın son dört hanesi, kuruşlu tutar ve işlem referansının nasıl okunduğuna dikkat edin.</p>
+      <figure class="scenario">
+        <figcaption>Örnek senaryo: kart işlem bildirimi</figcaption>
+        <blockquote id="sample" aria-busy="true">Metin yükleniyor…</blockquote>
+      </figure>
+      <a class="primary" href="#katalog">Sesleri dinle</a>
+      <noscript>Sesleri görüntülemek için JavaScript’i açın.</noscript>
+    </section>
+
+    <section class="wrap" id="katalog" aria-labelledby="catalog-title">
+      <h2 id="catalog-title">Sesler</h2>
+      <p class="muted" id="featured-status" role="status">Sesler yükleniyor…</p>
+      <div class="grid" id="featured-voices"></div>
+      <details class="other" id="other-voices">
+        <summary>Diğer Türkçe sesler</summary>
+        <div class="other-content">
+          <div class="filters">
+            <label>Ses arayın <input id="search" type="search" placeholder="Ses adı" disabled></label>
+            <label>Model
+              <select id="category" disabled>
+                <option value="">Tüm modeller</option>
+                <option value="mai">Tüm MAI-Voice modelleri</option>
+                <option value="MAI-Voice-2.1">MAI-Voice 2.1</option>
+                <option value="MAI-Voice-2.1-Flash">MAI-Voice 2.1 Flash</option>
+                <option value="MAI-Voice-2">MAI-Voice 2</option>
+                <option value="MAI-Voice-2-Flash">MAI-Voice 2 Flash</option>
+                <option value="hd">Dragon HD</option>
+                <option value="neural">Neural</option>
+              </select>
+            </label>
+            <label>Türkçe desteği
+              <select id="locale-filter" disabled>
+                <option value="">Tüm Türkçe destekli sesler</option>
+                <option value="primary">Birincil dil Türkçe</option>
+                <option value="secondary">İkincil dil Türkçe</option>
+              </select>
+            </label>
+          </div>
+          <p class="muted" id="catalog-status" role="status">Katalog yükleniyor…</p>
+          <div class="grid" id="voice-list"></div>
+          <div class="pager" id="pager" hidden>
+            <button type="button" class="secondary" id="prev-page">Önceki</button>
+            <button type="button" class="secondary" id="next-page">Sonraki</button>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <section id="canli" aria-labelledby="live-title" tabindex="-1">
+      <div class="wrap">
+        <h2 id="live-title">Kendi metninizi deneyin</h2>
+        <fieldset id="speech-credentials" class="speech-credentials" hidden disabled>
+          <legend>Azure Speech bağlantısı</legend>
+          <div class="credential-fields">
+            <label>Speech anahtarınız <input id="speech-key" type="password" maxlength="256" autocomplete="off" spellcheck="false" aria-describedby="speech-key-note"></label>
+            <label>Kaynak bölgesi <input id="speech-region" type="text" maxlength="40" autocomplete="off" spellcheck="false" placeholder="Örn. swedencentral" aria-describedby="speech-key-note"></label>
+          </div>
+          <p class="muted privacy" id="speech-key-note">Yalnızca bu demo için ayrılmış bir Azure Speech kaynağı kullanın. Anahtar saklanmaz; istekler doğrudan Azure Speech’e gider ve kullanım kendi kaynağınıza yansır.</p>
+        </fieldset>
+        <form id="live-form">
+          <fieldset id="live-fields" disabled>
+            <textarea id="text" rows="5" maxlength="500" aria-label="Metniniz" aria-describedby="text-count speech-privacy" required></textarea>
+            <p class="muted privacy" id="speech-privacy">Metniniz Azure Speech’e gönderilir. Kişisel veya gizli bilgi girmeyin.</p>
+            <div class="text-tools">
+              <span id="text-count" class="muted">0 / 500 karakter</span>
+              <button type="button" class="text-button" id="reset-text">Örnek metni geri yükle</button>
+            </div>
+            <div class="actions">
+              <label>Ses <select id="voice" required></select></label>
+              <label>Model <select id="model" required></select></label>
+              <label>Ton <select id="style" aria-describedby="style-note" disabled></select><span class="muted field-note" id="style-note"></span></label>
+            </div>
+            <button type="submit" class="primary" id="submit">Seslendir</button>
+          </fieldset>
+        </form>
+        <p class="muted" id="live-status" role="status">Bağlantı kontrol ediliyor…</p>
+        <div id="result" hidden></div>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap">
+      <p>Bu sayfa, Microsoft Foundry'deki Azure Speech MAI-Voice seslerini tanıtmak için hazırlanmış bir demodur.</p>
+      <a href="https://learn.microsoft.com/en-us/azure/ai-services/speech-service/mai-voices">MAI-Voice hakkında bilgi</a>
+    </div>
+  </footer>
+</body>
+</html>
