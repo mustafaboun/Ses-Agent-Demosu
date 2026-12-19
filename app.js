@@ -81,7 +81,7 @@ function setTones(select, voice, selected = '') {
 function highlightSample(value) {
   const el = byId('sample');
   el.replaceChildren();
-  const parts = value.split(/(15 Aralık 2026|09\.47|4827|24\.850,75 TL|TR-2026-508193)/g);
+  const parts = value.split(/(15 Aralık 2026|\b(?:[01]?\d|2[0-3]):[0-5]\d\b|4827|24\.850,75 TL|TR-2026-508193)/g);
   parts.forEach((part, index) => {
     if (index % 2) add(el, 'mark', part);
     else el.append(document.createTextNode(part));
