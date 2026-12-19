@@ -11,6 +11,7 @@
   <meta property="og:description" content="Microsoft Foundry’deki Azure Speech MAI-Voice seslerini tanıtan demo. Türkçe sesleri karşılaştırın ve kendi metninizi seslendirin.">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https://*.tts.speech.microsoft.com; media-src 'self' blob:; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
+  <script src="./theme.js"></script>
   <link rel="stylesheet" href="./style.css">
   <script src="./pages-speech.js" defer></script>
   <script src="./app.js" defer></script>
@@ -23,13 +24,17 @@
       <nav aria-label="Bölümler">
         <a href="#katalog">Sesler</a>
         <a href="#canli">Kendi metniniz</a>
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Koyu mod" aria-pressed="false" title="Koyu mod" hidden>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+            <path d="M20.6 15.1A8.5 8.5 0 0 1 8.9 3.4 9 9 0 1 0 20.6 15.1Z"/>
+          </svg>
+        </button>
       </nav>
     </div>
   </header>
   <main id="icerik" tabindex="-1">
     <section class="wrap" aria-labelledby="title">
-      <h1 id="title">Aynı metni farklı seslerle dinleyin</h1>
-      <p class="intro">Sesleri karşılaştırırken tarih, saat, kartın son dört hanesi, kuruşlu tutar ve işlem referansının nasıl okunduğuna dikkat edin.</p>
+      <h1 id="title">Voice Agent Demosu</h1>
       <figure class="scenario">
         <figcaption>Örnek senaryo: kart işlem bildirimi</figcaption>
         <blockquote id="sample" aria-busy="true">Metin yükleniyor…</blockquote>
@@ -69,8 +74,9 @@
           </div>
           <p class="muted" id="catalog-status" role="status">Katalog yükleniyor…</p>
           <div class="grid" id="voice-list"></div>
-          <div class="pager" id="pager" hidden>
+          <div class="pager" id="pager" role="group" aria-label="Katalog sayfaları" hidden>
             <button type="button" class="secondary" id="prev-page">Önceki</button>
+            <span id="page-number" role="status"></span>
             <button type="button" class="secondary" id="next-page">Sonraki</button>
           </div>
         </div>
@@ -89,17 +95,18 @@
           <p class="muted privacy" id="speech-key-note">Yalnızca bu demo için ayrılmış bir Azure Speech kaynağı kullanın. Anahtar saklanmaz; istekler doğrudan Azure Speech’e gider ve kullanım kendi kaynağınıza yansır.</p>
         </fieldset>
         <form id="live-form">
-          <fieldset id="live-fields" disabled>
-            <textarea id="text" rows="5" maxlength="500" aria-label="Metniniz" aria-describedby="text-count speech-privacy" required></textarea>
-            <p class="muted privacy" id="speech-privacy">Metniniz Azure Speech’e gönderilir. Kişisel veya gizli bilgi girmeyin.</p>
+          <fieldset id="live-editor" disabled>
+            <textarea id="text" rows="5" maxlength="500" aria-label="Metniniz" aria-describedby="text-count" required></textarea>
             <div class="text-tools">
               <span id="text-count" class="muted">0 / 500 karakter</span>
-              <button type="button" class="text-button" id="reset-text">Örnek metni geri yükle</button>
+              <button type="button" class="primary" id="reset-text">Örnek metni geri yükle</button>
             </div>
+          </fieldset>
+          <fieldset id="live-fields" disabled>
             <div class="actions">
               <label>Ses <select id="voice" required></select></label>
               <label>Model <select id="model" required></select></label>
-              <label>Ton <select id="style" aria-describedby="style-note" disabled></select><span class="muted field-note" id="style-note"></span></label>
+              <label id="style-field" hidden>Ton <select id="style" disabled></select></label>
             </div>
             <button type="submit" class="primary" id="submit">Seslendir</button>
           </fieldset>

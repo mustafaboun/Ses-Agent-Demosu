@@ -19,7 +19,6 @@ const featured = new Map([
   ['Harper', 'Çağrı merkezi ve asistan konuşmaları'],
   ['Grant', 'Anlatım ve bilgilendirme'],
 ]);
-const NO_TONE = 'Bu modelde ton seçimi yok';
 const PAGE_SIZE = 12;
 const CACHE_LIMIT = 24;
 const cache = new Map();
@@ -67,7 +66,7 @@ function visibleName(voice) {
 }
 
 const toneName = (tone) => tone ? (tones[tone] || tone) : 'Varsayılan ton';
-const playerLabel = (voice, tone) => `${visibleName(voice)}, ${models[modelOf(voice)]}, ${toneName(tone)}`;
+const playerLabel = (voice, tone) => [visibleName(voice), models[modelOf(voice)], ...(voice.styles?.length ? [toneName(tone)] : [])].join(', ');
 const searchable = (value) => value.toLocaleLowerCase('tr').normalize('NFD').replace(/\p{M}/gu, '').replace(/ı/g, 'i');
 
 function setTones(select, voice, selected = '') {
@@ -278,12 +277,8 @@ function card(name, variants, description) {
     }
   } else add(el, 'p', models[modelOf(voice)], 'muted');
 
-  const slot = add(el, 'div', undefined, 'tone-slot');
-  const toneField = add(slot, 'label', 'Ton');
+  const toneField = add(el, 'label', 'Ton');
   const select = add(toneField, 'select');
-  const note = add(slot, 'div');
-  add(note, 'p', 'Ton');
-  add(note, 'p', NO_TONE, 'muted tone-note');
   const player = createPlayer(el, () => {
     const style = select.disabled ? '' : select.value;
     const url = style ? voice.styleSamples?.find((clip) => clip.style === style)?.audio : voice.audio;
@@ -323,9 +318,7 @@ function card(name, variants, description) {
   });
 
   function refresh() {
-    const supported = setTones(select, voice, select.value);
-    toneField.hidden = !supported;
-    note.hidden = supported;
+    toneField.hidden = !setTones(select, voice, select.value);
     id.textContent = voice.id;
     copyStatus.textContent = '';
     player.reset(playerLabel(voice, select.value));
@@ -350,7 +343,8 @@ function filter() {
   const cards = matches.slice(offset, offset + PAGE_SIZE).map((v) => card(visibleName(v), [v]));
   extraPlayers = cards.map(({ player }) => player);
   byId('voice-list').replaceChildren(...cards.map(({ el }) => el));
-  byId('pager').hidden = pages <= 1;
+  byId('page-number').textContent = pages ? `Sayfa ${page + 1} / ${pages}` : '';
+  byId('pager').hidden = !pages;
   byId('prev-page').setAttribute('aria-disabled', String(page === 0));
   byId('next-page').setAttribute('aria-disabled', String(page + 1 >= pages));
   byId('catalog-status').textContent = !matches.length ? 'Bu filtrelere uyan ses yok.'
@@ -372,8 +366,7 @@ const livePlayer = createPlayer(result, runLive, (state) => {
 
 function updateFormTones(tone = '') {
   const voice = selectedVoice();
-  const supported = setTones(toneSelect, voice, tone);
-  byId('style-note').textContent = supported ? '' : NO_TONE;
+  byId('style-field').hidden = !setTones(toneSelect, voice, tone);
   result.hidden = true;
   livePlayer.reset(voice ? playerLabel(voice, toneSelect.value) : '');
 }
@@ -407,11 +400,10 @@ function count() {
 }
 
 function updateLiveAvailability() {
-  liveAvailable = Boolean(catalogAllowsLive && groups.size && (!pagesSpeech || pagesSpeech.isConfigured()));
+  const serviceAvailable = Boolean(catalogAllowsLive && groups.size);
+  liveAvailable = serviceAvailable && (!pagesSpeech || pagesSpeech.isConfigured());
   byId('live-fields').disabled = !liveAvailable;
-  byId('live-status').textContent = liveAvailable ? '' : pagesSpeech && catalogAllowsLive
-    ? 'Canlı seslendirme için kendi Azure Speech anahtarınızı ve kaynak bölgenizi girin.'
-    : 'Canlı seslendirme şu anda kullanılamıyor.';
+  byId('live-status').textContent = serviceAvailable ? '' : 'Canlı seslendirme şu anda kullanılamıyor.';
 }
 
 async function load() {
@@ -445,6 +437,7 @@ async function load() {
     if (other.open) filter();
     text.maxLength = Math.min(500, data.maxChars || 500);
     text.value = sampleText.slice(0, text.maxLength);
+    byId('live-editor').disabled = false;
     count();
     updateFormModels();
     updateFormTones();
